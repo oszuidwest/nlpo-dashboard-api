@@ -323,7 +323,7 @@ final class NLPO_Settings {
 	 */
 	public function sanitize_settings( mixed $input ): array {
 		if ( ! is_array( $input ) ) {
-			return [];
+			$input = [];
 		}
 
 		$text_fields = [ 'plausible_site_id', 'plausible_token', 'api_token' ];
@@ -336,14 +336,16 @@ final class NLPO_Settings {
 		}
 
 		if ( isset( $input['plausible_base_url'] ) && is_scalar( $input['plausible_base_url'] ) ) {
-			$sanitized['plausible_base_url'] = esc_url_raw( rtrim( (string) $input['plausible_base_url'], '/' ) );
+			$sanitized['plausible_base_url'] = rtrim( esc_url_raw( (string) $input['plausible_base_url'] ), '/' );
 		}
 
 		if ( isset( $input['cache_expiration'] ) && is_scalar( $input['cache_expiration'] ) ) {
 			$sanitized['cache_expiration'] = max( 0, (int) $input['cache_expiration'] );
 		}
 
-		$sanitized['debug_mode'] = isset( $input['debug_mode'] ) && '1' === $input['debug_mode'];
+		// On the first save WordPress runs this callback twice (core Trac #21989),
+		// so the second pass gets the boolean from the first.
+		$sanitized['debug_mode'] = in_array( $input['debug_mode'] ?? false, [ '1', true ], true );
 
 		return $sanitized;
 	}
