@@ -12,9 +12,6 @@
 .DS_Store
 Thumbs.db
 
-# Package managers
-composer.lock
-
 # Build / Testing
 *.log
 .phpunit.result.cache
