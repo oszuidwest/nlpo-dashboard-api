@@ -254,17 +254,17 @@ final class NLPO_REST_Controller {
 		$categories = [];
 		$terms      = get_the_category( $post->ID );
 		if ( is_array( $terms ) ) {
-			$categories = array_column( $terms, 'name' );
+			$categories = self::term_names( $terms );
 		}
 
 		// Prefer 'regio' taxonomy over default tags for regional grouping.
 		$regio_terms = get_the_terms( $post->ID, 'regio' );
 
 		if ( is_array( $regio_terms ) && [] !== $regio_terms ) {
-			$tags = array_column( $regio_terms, 'name' );
+			$tags = self::term_names( $regio_terms );
 		} else {
 			$post_tags = get_the_tags( $post->ID );
-			$tags      = is_array( $post_tags ) ? array_column( $post_tags, 'name' ) : [];
+			$tags      = is_array( $post_tags ) ? self::term_names( $post_tags ) : [];
 		}
 
 		$article = [
@@ -283,5 +283,15 @@ final class NLPO_REST_Controller {
 
 		wp_reset_postdata();
 		return $article;
+	}
+
+	/**
+	 * Returns the term names, keeping the array keys as wp_list_pluck() did.
+	 *
+	 * @param array<WP_Term> $terms Terms.
+	 * @return array<string>
+	 */
+	private static function term_names( array $terms ): array {
+		return array_map( static fn ( WP_Term $term ): string => $term->name, $terms );
 	}
 }
