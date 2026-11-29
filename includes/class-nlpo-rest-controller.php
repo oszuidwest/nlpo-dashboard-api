@@ -254,17 +254,17 @@ final class NLPO_REST_Controller {
 		$categories = [];
 		$terms      = get_the_category( $post->ID );
 		if ( is_array( $terms ) ) {
-			$categories = wp_list_pluck( $terms, 'name' );
+			$categories = array_column( $terms, 'name' );
 		}
 
 		// Prefer 'regio' taxonomy over default tags for regional grouping.
 		$regio_terms = get_the_terms( $post->ID, 'regio' );
 
 		if ( is_array( $regio_terms ) && [] !== $regio_terms ) {
-			$tags = wp_list_pluck( $regio_terms, 'name' );
+			$tags = array_column( $regio_terms, 'name' );
 		} else {
 			$post_tags = get_the_tags( $post->ID );
-			$tags      = is_array( $post_tags ) ? wp_list_pluck( $post_tags, 'name' ) : [];
+			$tags      = is_array( $post_tags ) ? array_column( $post_tags, 'name' ) : [];
 		}
 
 		$article = [
