@@ -2,7 +2,7 @@
 /**
  * Plugin Name: NLPO API Endpoint
  * Description: Implements a custom API endpoint for delivering articles and traffic for the NLPO Dashboard.
- * Version: 0.1.1
+ * Version: 0.2.0
  * Requires at least: 7.0
  * Requires PHP: 8.4
  * Author: Streekomroep ZuidWest
