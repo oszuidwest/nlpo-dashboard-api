@@ -44,7 +44,7 @@ final class NLPO_Plausible_Client {
 		}
 
 		$cached        = get_transient( self::CACHE_KEY );
-		$all_pageviews = is_array( $cached ) ? $cached : [];
+		$all_pageviews = is_array( $cached ) ? array_filter( $cached, 'is_int' ) : [];
 
 		$uncached = array_filter(
 			$page_data,
@@ -135,8 +135,8 @@ final class NLPO_Plausible_Client {
 		// Execute parallel requests via Requests library.
 		$responses = \WpOrg\Requests\Requests::request_multiple( $requests, [ 'timeout' => 15 ] );
 
-		foreach ( $responses as $path => $response ) {
-			$results[ $path ] = $this->parse_response( $response, $path );
+		foreach ( array_keys( $requests ) as $path ) {
+			$results[ $path ] = $this->parse_response( $responses[ $path ] ?? null, $path );
 		}
 
 		return $results;
@@ -169,7 +169,7 @@ final class NLPO_Plausible_Client {
 			return 0;
 		}
 
-		if ( ! json_validate( $body ) ) {
+		if ( ! is_string( $body ) || ! json_validate( $body ) ) {
 			NLPO_Logger::error(
 				'Invalid JSON response from Plausible',
 				[ 'path' => $path ],
@@ -177,10 +177,11 @@ final class NLPO_Plausible_Client {
 			return 0;
 		}
 
-		$data = json_decode( $body, true );
+		$data      = json_decode( $body, true );
+		$results   = is_array( $data ) ? ( $data['results'] ?? null ) : null;
+		$pageviews = is_array( $results ) ? ( $results['pageviews'] ?? null ) : null;
+		$value     = is_array( $pageviews ) ? ( $pageviews['value'] ?? null ) : null;
 
-		return is_array( $data ) && isset( $data['results']['pageviews']['value'] )
-			? (int) $data['results']['pageviews']['value']
-			: 0;
+		return is_numeric( $value ) ? (int) $value : 0;
 	}
 }

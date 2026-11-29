@@ -330,16 +330,16 @@ final class NLPO_Settings {
 		$sanitized   = [];
 
 		foreach ( $text_fields as $field ) {
-			if ( isset( $input[ $field ] ) ) {
+			if ( isset( $input[ $field ] ) && is_scalar( $input[ $field ] ) ) {
 				$sanitized[ $field ] = sanitize_text_field( (string) $input[ $field ] );
 			}
 		}
 
-		if ( isset( $input['plausible_base_url'] ) ) {
+		if ( isset( $input['plausible_base_url'] ) && is_scalar( $input['plausible_base_url'] ) ) {
 			$sanitized['plausible_base_url'] = esc_url_raw( rtrim( (string) $input['plausible_base_url'], '/' ) );
 		}
 
-		if ( isset( $input['cache_expiration'] ) ) {
+		if ( isset( $input['cache_expiration'] ) && is_scalar( $input['cache_expiration'] ) ) {
 			$sanitized['cache_expiration'] = max( 0, (int) $input['cache_expiration'] );
 		}
 
@@ -405,9 +405,10 @@ final class NLPO_Settings {
 	 */
 	public static function get( string $key ): string|int|bool {
 		$options = get_option( self::OPTION_NAME, [] );
+		$value   = is_array( $options ) ? ( $options[ $key ] ?? null ) : null;
 
-		if ( is_array( $options ) && isset( $options[ $key ] ) ) {
-			return $options[ $key ];
+		if ( is_string( $value ) || is_int( $value ) || is_bool( $value ) ) {
+			return $value;
 		}
 
 		return self::DEFAULTS[ $key ] ?? '';
